@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'pwa-app-cache-';
-const CACHE_NAME = CACHE_PREFIX + 'v9';
+const CACHE_NAME = CACHE_PREFIX + 'v10';
 const urlsToCache = [
   './',
   './index.html',
