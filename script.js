@@ -1,10 +1,11 @@
+ const pic = id => `<img src="https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=600" alt="" style="width:2.6em;height:2.6em;object-fit:cover;border-radius:12px">`;
 const products = [
-  { id: 1, name: "เสื้อยืดแฟชั่น", price: 199, category: "เสื้อ", icon: "https://unsplash.com/s/photos/t-shirt" },
-  { id: 2, name: "เสื้อครอป", price: 159, category: "เสื้อ", icon: "https://unsplash.com/s/photos/crop-top" },
-  { id: 3, name: "กางเกงยีนส์", price: 299, category: "กางเกง", icon: "https://unsplash.com/s/photos/jeans" },
-  { id: 4, name: "กระเป๋าสะพาย", price: 259, category: "กระเป๋า", icon: "https://unsplash.com/s/photos/shoulder-bag" },
-  { id: 5, name: "รองเท้าผ้าใบ", price: 399, category: "รองเท้า", icon: "https://unsplash.com/s/photos/sneakers" },
-  { id: 6, name: "กระเป๋าถือ", price: 199, category: "กระเป๋า", icon: "https://unsplash.com/s/photos/handbag" }
+  { id: 1, name: "เสื้อยืดแฟชั่น", price: 199, category: "เสื้อ", icon: "👕" },
+  { id: 2, name: "เสื้อครอป", price: 159, category: "เสื้อ", icon: "👚" },
+  { id: 3, name: "กางเกงยีนส์", price: 299, category: "กางเกง", icon: "👖" },
+  { id: 4, name: "กระเป๋าสะพาย", price: 259, category: "กระเป๋า", icon: "👜" },
+  { id: 5, name: "รองเท้าผ้าใบ", price: 399, category: "รองเท้า", icon: "👟" },
+  { id: 6, name: "กระเป๋าถือ", price: 199, category: "กระเป๋า", icon: "👛" },
   { id: 7, name: "กำไลทองสลับเงิน", price: 159, category: "เครื่องประดับ", icon: pic(12194240) },
   { id: 8, name: "กำไลข้อมือเงิน", price: 189, category: "เครื่องประดับ", icon: pic(16438681) },
   { id: 9, name: "สร้อยคอทองจี้", price: 259, category: "เครื่องประดับ", icon: pic(13292955) },
