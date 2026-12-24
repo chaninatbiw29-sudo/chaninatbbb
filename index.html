@@ -131,5 +131,14 @@
 
   <!-- JavaScript ของเรา -->
   <script src="script.js"></script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('Service Worker ลงทะเบียนสำเร็จ!', reg))
+        .catch(err => console.error('ลงทะเบียนไม่สำเร็จ', err));
+    });
+  }
+</script>
 </body>
 </html>
