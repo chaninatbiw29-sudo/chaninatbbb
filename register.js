@@ -1,46 +1,40 @@
-const CACHE_PREFIX = 'pwa-app-cache-';
-const CACHE_NAME = CACHE_PREFIX + 'v3';
-const urlsToCache = [
-  './',
-  './index.html',
-  './style.css',
-  './script.js',
-  './register.js',
-  'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
-  'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css',
-  'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js'
-];
+const accountBox = document.querySelector('.offcanvas-body .bi-person-circle').parentElement;
 
-self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache))
-  );
-});
+function showAccount() {
+  let user = null;
+  try { user = JSON.parse(localStorage.getItem('styleyardUser')); } catch (e) {}
 
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(names => Promise.all(
-      names
-        .filter(name => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
-        .map(name => caches.delete(name))
-    ))
-  );
-});
+  if (user) {
+    accountBox.innerHTML = `
+      <i class="bi bi-person-circle display-1 text-danger"></i>
+      <h5 class="mt-3">ยินดีต้อนรับ</h5>
+      <p id="userName" class="mb-1 fw-bold"></p>
+      <p id="userEmail" class="text-muted"></p>
+      <button id="logoutBtn" class="btn btn-outline-danger">ลบบัญชีออกจากเครื่องนี้</button>`;
+    document.getElementById('userName').textContent = user.name;
+    document.getElementById('userEmail').textContent = user.email;
+    document.getElementById('logoutBtn').onclick = () => {
+      localStorage.removeItem('styleyardUser');
+      showAccount();
+    };
+  } else {
+    accountBox.innerHTML = `
+      <i class="bi bi-person-circle display-1 text-danger"></i>
+      <h5 class="mt-3">สมัครสมาชิก</h5>
+      <form id="registerForm">
+        <input id="regName" class="form-control mb-2" placeholder="ชื่อ" required>
+        <input id="regEmail" type="email" class="form-control mb-3" placeholder="อีเมล" required>
+        <button class="btn btn-danger w-100">สมัครสมาชิก</button>
+      </form>`;
+    document.getElementById('registerForm').onsubmit = event => {
+      event.preventDefault();
+      localStorage.setItem('styleyardUser', JSON.stringify({
+        name: document.getElementById('regName').value.trim(),
+        email: document.getElementById('regEmail').value.trim()
+      }));
+      showAccount();
+    };
+  }
+}
 
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-
-  event.respondWith(
-    caches.match(event.request, { ignoreVary: true }).then(cached => {
-      if (cached) return cached;
-
-      return fetch(event.request).then(response => {
-        if (response.ok || response.type === 'opaque') {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-        }
-        return response;
-      });
-    })
-  );
-});
+showAccount();
