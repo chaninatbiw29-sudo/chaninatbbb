@@ -1,147 +1,148 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StyleYard | ร้านเสื้อผ้าออนไลน์</title>
-
-  <!-- Bootstrap 5 -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-  <!-- Bootstrap Icons -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-
-  <!-- CSS ของเรา -->
-  <link rel="stylesheet" href="style.css">
-  <link rel="manifest" href="manifest.json">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StyleYard | ร้านแฟชั่นออนไลน์</title>
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#e5557f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;font-family:Kanit,sans-serif}
+body{background:#fff6f8;color:#333;padding-bottom:80px}
+header{position:sticky;top:0;z-index:2;background:linear-gradient(120deg,#e5557f,#ff8fab);padding:12px;color:#fff}
+header b{font-size:22px;display:flex;align-items:center;gap:8px}
+header img{width:32px;height:32px;border-radius:8px}
+input,textarea,select{width:100%;padding:10px 14px;border:1px solid #eee;border-radius:12px;font-size:15px;margin-top:8px}
+main{max-width:900px;margin:auto;padding:12px}
+.banner{background:linear-gradient(120deg,#ffd6e2,#ffe9d6);border-radius:18px;padding:20px;margin-bottom:12px}
+.row{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+button{border:1px solid #f3b6c7;background:#fff;color:#c33a63;border-radius:30px;padding:8px 14px;font-size:14px;cursor:pointer;white-space:nowrap}
+button.on,.main{background:#e5557f;color:#fff;border-color:#e5557f}
+.main{width:100%;padding:12px;margin-top:14px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 3px 12px #e5557f1f;cursor:pointer}
+.pic{height:150px;display:flex;align-items:center;justify-content:center;background:#ffeef3;font-size:64px}
+.pic img{width:100%;height:100%;object-fit:cover}
+.card div.t{padding:10px}
+.price{color:#e5557f;font-weight:600;font-size:18px}
+small{color:#999}
+#sheet{position:fixed;inset:0;background:#0007;z-index:5;display:flex;align-items:flex-end;justify-content:center}
+#sheet[hidden]{display:none}
+#box{background:#fff;width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px}
+.dot{width:34px;height:34px;padding:0;flex:none;border:3px solid #fff;box-shadow:0 0 0 1px #ccc}
+.dot.on{box-shadow:0 0 0 3px #e5557f}
+.line{display:flex;gap:10px;align-items:center;border-bottom:1px solid #f4e4e9;padding:10px 0}
+.line .pic{width:64px;height:64px;font-size:34px;border-radius:12px;flex:none;overflow:hidden}
+.line p{flex:1}
+h3{margin:10px 0 4px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;box-shadow:0 -3px 12px #0001;z-index:3}
+nav button{flex:1;border:0;border-radius:0;padding:12px}
+</style>
 </head>
 <body>
+<header><b><img src="icon-192.png" alt="">StyleYard</b><input id="search" placeholder="ค้นหาสินค้า..."></header>
+<main>
+<div class="banner"><h2>แต่งตัวในแบบที่เป็นคุณ ✨</h2>ส่งฟรีเมื่อซื้อครบ 500 บาท</div>
+<div class="row" id="cats"></div>
+<select id="sort"><option value="">สินค้าแนะนำ</option><option value="1">ราคา: ต่ำไปสูง</option><option value="-1">ราคา: สูงไปต่ำ</option></select>
+<div class="grid" id="list"></div>
+</main>
+<nav><button onclick="home()">🏠 หน้าหลัก</button><button onclick="showCart()">🛒 ตะกร้า (<span id="count">0</span>)</button><button onclick="showOrders()">📦 คำสั่งซื้อ</button></nav>
+<div id="sheet" hidden><div id="box"></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const COL = {ขาว:'#fff',ดำ:'#222',ชมพู:'#ff8fab',ฟ้า:'#8ec5ff',ครีม:'#f2e3c6',น้ำตาล:'#8a5a3b',ทอง:'#d9a93f',เงิน:'#c8cdd3'};
+const CLOTH = ['S','M','L','XL'], SHOE = ['36','37','38','39','40','41','42'], RING = ['49','52','54','57'];
+const P = (name,price,cat,img,colors,sizes) => ({name,price,cat,img,colors:colors.split(' '),sizes});
+const products = [
+ P('เสื้อยืดแฟชั่น',199,'เสื้อ','👕','ขาว ดำ ชมพู',CLOTH),
+ P('เสื้อครอป',159,'เสื้อ','👚','ชมพู ขาว ครีม',CLOTH),
+ P('กางเกงยีนส์',299,'กางเกง','👖','ฟ้า ดำ',CLOTH),
+ P('กระเป๋าสะพาย',259,'กระเป๋า','👜','น้ำตาล ดำ ครีม'),
+ P('รองเท้าผ้าใบ',399,'รองเท้า','👟','ขาว ดำ ชมพู',SHOE),
+ P('กระเป๋าถือ',199,'กระเป๋า','👛','ชมพู ดำ'),
+ P('กำไลทองสลับเงิน',159,'เครื่องประดับ',12194240,'ทอง เงิน'),
+ P('กำไลข้อมือเงิน',189,'เครื่องประดับ',16438681,'เงิน'),
+ P('สร้อยคอทองจี้',259,'เครื่องประดับ',13292955,'ทอง'),
+ P('เซ็ตสร้อยคอทอง',299,'เครื่องประดับ',4735892,'ทอง'),
+ P('แหวนเพชรแฟชั่น',179,'เครื่องประดับ',5370703,'ทอง เงิน',RING),
+ P('แหวนเพชรหรู',229,'เครื่องประดับ',6358515,'ทอง เงิน',RING),
+ P('นาฬิกาทองสายหนัง',590,'เครื่องประดับ',10347090,'น้ำตาล'),
+ P('นาฬิกาสายหนังดำ',490,'เครื่องประดับ',16093251,'ดำ')
+];
+const load = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch(e) { return []; } };
+const save = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} };
+const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+let cart = load('sy_cart'), cat = 'ทั้งหมด', pick = {};
 
-  <!-- Navbar -->
-  <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
-    <div class="container">
-      <a class="navbar-brand fw-bold brand" href="#"><img src="icon-192.png" alt="" width="36" height="36" class="rounded me-2 align-middle">StyleYard</a>
+const pic = p => typeof p.img === 'number'
+  ? `<img src="https://images.pexels.com/photos/${p.img}/pexels-photo-${p.img}.jpeg?auto=compress&cs=tinysrgb&w=600" alt="${p.name}">`
+  : p.img;
+const sum = () => cart.reduce((s,c) => s + c.price * c.qty, 0);
+const ship = () => sum() >= 500 ? 0 : 40;
 
-      <button class="btn btn-outline-danger position-relative"
-        data-bs-toggle="offcanvas" data-bs-target="#cart">
-        <i class="bi bi-bag"></i> ตะกร้า
-        <span id="cartCount" class="badge bg-danger">0</span>
-      </button>
-    </div>
-  </nav>
+function render() {
+  $('cats').innerHTML = ['ทั้งหมด', ...new Set(products.map(p => p.cat))]
+    .map(c => `<button class="${c===cat?'on':''}" onclick="cat='${c}';render()">${c}</button>`).join('');
+  const q = $('search').value.trim(), s = Number($('sort').value);
+  const items = products.filter(p => (cat==='ทั้งหมด' || p.cat===cat) && p.name.includes(q));
+  if (s) items.sort((a,b) => (a.price-b.price) * s);
+  $('list').innerHTML = items.map(p => `<div class="card" onclick="detail(${products.indexOf(p)})"><div class="pic">${pic(p)}</div><div class="t">${p.name}<br><span class="price">฿${p.price}</span><br><small>${p.colors.length} สี${p.sizes?' · มีหลายไซซ์':''}</small></div></div>`).join('') || 'ไม่พบสินค้า';
+  $('count').textContent = cart.reduce((s,c) => s + c.qty, 0);
+}
+function open_(html) { $('box').innerHTML = `<button onclick="home()">✕ ปิด</button>${html}`; $('sheet').hidden = false; }
+function home() { $('sheet').hidden = true; }
 
-  <!-- Banner -->
-  <main class="container main-content">
-    <section class="hero text-center">
-      <h1>แต่งตัวในแบบที่เป็นคุณ</h1>
-      <p>ค้นพบสไตล์ใหม่ ๆ ได้ที่ StyleYard</p>
-      <a href="#products" class="btn btn-pink">เลือกซื้อสินค้า</a>
-    </section>
-
-    <!-- Search -->
-    <div class="my-4">
-      <input type="text" id="searchInput"
-        class="form-control" placeholder="ค้นหาสินค้า...">
-    </div>
-
-    <!-- Categories -->
-    <h4 class="mb-3">หมวดหมู่สินค้า</h4>
-    <div class="d-flex flex-wrap gap-2 mb-4">
-      <button class="btn btn-category active" data-category="ทั้งหมด">ทั้งหมด</button>
-      <button class="btn btn-category" data-category="เสื้อ">เสื้อ</button>
-      <button class="btn btn-category" data-category="กางเกง">กางเกง</button>
-      <button class="btn btn-category" data-category="กระเป๋า">กระเป๋า</button>
-      <button class="btn btn-category" data-category="รองเท้า">รองเท้า</button>
-    </div>
-
-    <!-- Products -->
-    <section id="products">
-      <h4 class="mb-3">สินค้าแนะนำ</h4>
-      <div class="row g-3" id="productList"></div>
-    </section>
-  </main>
-
-  <!-- Bottom Navigation -->
-  <nav class="bottom-nav">
-    <a href="#" class="active">
-      <i class="bi bi-house"></i><span>หน้าหลัก</span>
-    </a>
-    <a href="#products">
-      <i class="bi bi-grid"></i><span>สินค้า</span>
-    </a>
-    <a href="#" data-bs-toggle="offcanvas" data-bs-target="#cart">
-      <i class="bi bi-bag"></i><span>ตะกร้า</span>
-    </a>
-    <a href="#" data-bs-toggle="offcanvas" data-bs-target="#account">
-      <i class="bi bi-person"></i><span>บัญชี</span>
-    </a>
-  </nav>
-
-  <!-- Cart Offcanvas -->
-  <div class="offcanvas offcanvas-end" tabindex="-1" id="cart">
-    <div class="offcanvas-header">
-      <h5>ตะกร้าสินค้าของฉัน</h5>
-      <button class="btn-close" data-bs-dismiss="offcanvas"></button>
-    </div>
-    <div class="offcanvas-body">
-      <div id="cartList"></div>
-      <hr>
-      <h5>รวมทั้งหมด: <span id="totalPrice">0</span> บาท</h5>
-      <button class="btn btn-pink w-100 mt-3"
-        data-bs-toggle="modal" data-bs-target="#checkoutModal">
-        สั่งซื้อสินค้า
-      </button>
-    </div>
-  </div>
-
-  <!-- Account Offcanvas -->
-  <div class="offcanvas offcanvas-end" tabindex="-1" id="account">
-    <div class="offcanvas-header">
-      <h5>บัญชีของฉัน</h5>
-      <button class="btn-close" data-bs-dismiss="offcanvas"></button>
-    </div>
-    <div class="offcanvas-body text-center">
-      <i class="bi bi-person-circle display-1 text-danger"></i>
-      <h5 class="mt-3">ยินดีต้อนรับ</h5>
-      <p>สมาชิก StyleYard</p>
-    </div>
-  </div>
-
-  <!-- Checkout Modal -->
-  <div class="modal fade" id="checkoutModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">ยืนยันการสั่งซื้อ</h5>
-          <button class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body text-center">
-          <i class="bi bi-bag-check display-3 text-success"></i>
-          <p class="mt-3">คุณต้องการยืนยันการสั่งซื้อใช่หรือไม่?</p>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
-          <button class="btn btn-pink" id="confirmOrder">ยืนยัน</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Bootstrap JS -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-  <!-- JavaScript ของเรา -->
-  <script src="script.js"></script>
-  <script src="register.js"></script>
-  <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js')
-        .then(reg => console.log('Service Worker ลงทะเบียนสำเร็จ!', reg))
-        .catch(err => console.error('ลงทะเบียนไม่สำเร็จ', err));
-    });
-  }
+function detail(i) { pick = {i, color: products[i].colors[0], size: '', qty: 1}; drawDetail(); }
+function drawDetail() {
+  const p = products[pick.i];
+  open_(`<div class="pic" style="height:230px;border-radius:16px;overflow:hidden;margin-top:10px">${pic(p)}</div>
+  <h3>${p.name}</h3><div class="price">฿${p.price}</div>
+  <h3>สี: ${pick.color}</h3><div class="row">${p.colors.map(c => `<button class="dot ${c===pick.color?'on':''}" style="background:${COL[c]}" title="${c}" onclick="pick.color='${c}';drawDetail()"></button>`).join('')}</div>
+  ${p.sizes ? `<h3>ไซซ์</h3><div class="row">${p.sizes.map(z => `<button class="${z===pick.size?'on':''}" onclick="pick.size='${z}';drawDetail()">${z}</button>`).join('')}</div>` : ''}
+  <h3>จำนวน</h3><div class="row"><button onclick="pick.qty=Math.max(1,pick.qty-1);drawDetail()">−</button><b>${pick.qty}</b><button onclick="pick.qty++;drawDetail()">+</button></div>
+  <button class="main" onclick="add()">ใส่ตะกร้า · ฿${p.price*pick.qty}</button>`);
+}
+function add() {
+  const p = products[pick.i];
+  if (p.sizes && !pick.size) return alert('กรุณาเลือกไซซ์ก่อนค่ะ');
+  const same = cart.find(c => c.i===pick.i && c.color===pick.color && c.size===pick.size);
+  if (same) same.qty += pick.qty; else cart.push({...pick, name: p.name, price: p.price});
+  save('sy_cart', cart); render(); showCart();
+}
+function change(n,d) {
+  cart[n].qty += d;
+  if (cart[n].qty < 1) cart.splice(n,1);
+  save('sy_cart', cart); render(); showCart();
+}
+const info = c => `${c.color}${c.size ? ' · ไซซ์ '+c.size : ''}`;
+function showCart() {
+  if (!cart.length) return open_('<h3>ตะกร้าของคุณ</h3><p>ยังไม่มีสินค้า</p>');
+  open_(`<h3>ตะกร้าของคุณ</h3>${cart.map((c,n) => `<div class="line"><div class="pic">${pic(products[c.i])}</div><p>${c.name}<br><small>${info(c)}</small><br><span class="price">฿${c.price}</span></p><button onclick="change(${n},-1)">−</button>${c.qty}<button onclick="change(${n},1)">+</button></div>`).join('')}
+  <p>ค่าส่ง ฿${ship()}</p><h3>รวม ฿${sum()+ship()}</h3><button class="main" onclick="checkout()">สั่งซื้อสินค้า</button>`);
+}
+function checkout() {
+  open_(`<h3>ที่อยู่จัดส่ง</h3><small>ร้านจำลองเพื่อการเรียน ใช้ข้อมูลสมมติได้ ไม่มีการเก็บเงินจริง</small>
+  <form onsubmit="order(event)"><input id="fn" placeholder="ชื่อผู้รับ" required><input id="ft" type="tel" placeholder="เบอร์โทร" required><textarea id="fa" rows="3" placeholder="ที่อยู่" required></textarea>
+  <select id="fp"><option>เก็บเงินปลายทาง</option><option>โอนผ่านธนาคาร (จำลอง)</option><option>พร้อมเพย์ (จำลอง)</option></select>
+  <button class="main">ยืนยันคำสั่งซื้อ ฿${sum()+ship()}</button></form>`);
+}
+function order(e) {
+  e.preventDefault();
+  const orders = load('sy_orders');
+  orders.unshift({no:'SY'+Date.now().toString().slice(-6), date:new Date().toLocaleDateString('th-TH'), items:cart, total:sum()+ship(), name:$('fn').value, pay:$('fp').value});
+  save('sy_orders', orders); cart = []; save('sy_cart', cart); render(); showOrders();
+}
+function showOrders() {
+  const o = load('sy_orders');
+  open_(`<h3>คำสั่งซื้อของฉัน</h3>` + (o.map(x => `<div class="line"><p><b>#${x.no}</b> · ${x.date}<br>${x.items.map(c => `${c.name} (${info(c)}) ×${c.qty}`).join('<br>')}<br><small>ผู้รับ ${esc(x.name)} · ${x.pay}</small><br><span class="price">฿${x.total}</span> · 🚚 กำลังเตรียมจัดส่ง</p></div>`).join('') || '<p>ยังไม่มีคำสั่งซื้อ</p>'));
+}
+$('search').oninput = $('sort').onchange = render;
+$('sheet').onclick = e => { if (e.target === $('sheet')) home(); };
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
 </script>
 </body>
 </html>
