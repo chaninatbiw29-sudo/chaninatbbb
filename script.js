@@ -1,10 +1,18 @@
 const products = [
-  { id: 1, name: "เสื้อยืดแฟชั่น", price: 199, category: "เสื้อ", icon: "👕" },
-  { id: 2, name: "เสื้อครอป", price: 159, category: "เสื้อ", icon: "👚" },
-  { id: 3, name: "กางเกงยีนส์", price: 299, category: "กางเกง", icon: "👖" },
-  { id: 4, name: "กระเป๋าสะพาย", price: 259, category: "กระเป๋า", icon: "👜" },
-  { id: 5, name: "รองเท้าผ้าใบ", price: 399, category: "รองเท้า", icon: "👟" },
-  { id: 6, name: "กระเป๋าถือ", price: 199, category: "กระเป๋า", icon: "👛" }
+  { id: 1, name: "เสื้อยืดแฟชั่น", price: 199, category: "เสื้อ", icon: "https://unsplash.com/s/photos/t-shirt" },
+  { id: 2, name: "เสื้อครอป", price: 159, category: "เสื้อ", icon: "https://unsplash.com/s/photos/crop-top" },
+  { id: 3, name: "กางเกงยีนส์", price: 299, category: "กางเกง", icon: "https://unsplash.com/s/photos/jeans" },
+  { id: 4, name: "กระเป๋าสะพาย", price: 259, category: "กระเป๋า", icon: "https://unsplash.com/s/photos/shoulder-bag" },
+  { id: 5, name: "รองเท้าผ้าใบ", price: 399, category: "รองเท้า", icon: "https://unsplash.com/s/photos/sneakers" },
+  { id: 6, name: "กระเป๋าถือ", price: 199, category: "กระเป๋า", icon: "https://unsplash.com/s/photos/handbag" }
+  { id: 7, name: "กำไลทองสลับเงิน", price: 159, category: "เครื่องประดับ", icon: pic(12194240) },
+  { id: 8, name: "กำไลข้อมือเงิน", price: 189, category: "เครื่องประดับ", icon: pic(16438681) },
+  { id: 9, name: "สร้อยคอทองจี้", price: 259, category: "เครื่องประดับ", icon: pic(13292955) },
+  { id: 10, name: "เซ็ตสร้อยคอทอง", price: 299, category: "เครื่องประดับ", icon: pic(4735892) },
+  { id: 11, name: "แหวนเพชรแฟชั่น", price: 179, category: "เครื่องประดับ", icon: pic(5370703) },
+  { id: 12, name: "แหวนเพชรหรู", price: 229, category: "เครื่องประดับ", icon: pic(6358515) },
+  { id: 13, name: "นาฬิกาทองสายหนัง", price: 590, category: "เครื่องประดับ", icon: pic(10347090) },
+  { id: 14, name: "นาฬิกาสายหนังดำ", price: 490, category: "เครื่องประดับ", icon: pic(16093251) }
 ];
 
 let cart = [];
