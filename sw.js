@@ -1,47 +1,31 @@
-const CACHE_PREFIX = 'pwa-app-cache-';
-const CACHE_NAME = CACHE_PREFIX + 'v10';
-const urlsToCache = [
-  './',
-  './index.html',
-  './style.css',
-  './script.js',
-    './register.js',
-  'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
-  'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css',
-  'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js'
-];
+const PREFIX = 'pwa-app-cache-';
+const CACHE_NAME = PREFIX + 'v100';
+const urlsToCache = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache))
-  );
+  self.skipWaiting();
+  event.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(urlsToCache)));
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(names => Promise.all(
-      names
-        .filter(name => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
-        .map(name => caches.delete(name))
-    ))
+      names.filter(n => n.startsWith(PREFIX) && n !== CACHE_NAME).map(n => caches.delete(n))
+    )).then(() => self.clients.claim())
   );
 });
 
+// มีเน็ต: โหลดของใหม่เสมอ / ไม่มีเน็ต: ใช้ของใน Cache
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-
+  const req = event.request;
+  if (req.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request, { ignoreVary: true }).then(cached => {
-      if (cached) return cached;
-
-      return fetch(event.request).then(response => {
-        // เก็บฟอนต์ไอคอนและรูปภาพที่โหลดเพิ่มไว้ด้วย
-        if (response.ok || response.type === 'opaque') {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-        }
-        return response;
-      });
-    })
+    fetch(req).then(res => {
+      if (res.ok || res.type === 'opaque') {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then(c => c.put(req, copy));
+      }
+      return res;
+    }).catch(() => caches.match(req, { ignoreVary: true }))
   );
 });
